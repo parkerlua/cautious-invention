@@ -9,7 +9,7 @@ from config import OWNER_USERNAME, TOS_URL, VOUCH_URL
 OWNER = f"@{OWNER_USERNAME}"
 
 START_TEXT = (
-    "<b>⚡️ BEWARE OF IMPERSONATORS!</b>\n\n"
+    "<b>BEWARE OF IMPERSONATORS!</b>\n\n"
     "MY ONLY CONTACT\n"
     f"{OWNER}\n\n"
     "Scammers frequently add you to a fabricated MM group chat via a counterfeit "
