@@ -23,7 +23,7 @@ START_BUTTONS = InlineKeyboardMarkup([[
 ]])
 
 VOUCH_TEXT = (
-    "Thanks for using @Late Middleman/Proxy Service!\n\n"
+    "Thanks for using @Floral Middleman/Proxy Service!\n\n"
     "OGU: oguser.com/how vouch &amp; rep\n\n"
     "This chat will be disabled &amp; archived in 60 minutes."
 )
