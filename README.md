@@ -1,14 +1,14 @@
 # Mm helper
 
-Telegram group bot for @floral's middleman service. It only responds to the owner.
+Telegram group bot for @LateLegit's middleman service. It only responds to the owner.
 
 ## Commands (owner only, in groups)
 
 | Command | What it posts |
 |---|---|
 | `.MM Start` | Sets the owner's **Middleman** title or member tag when permitted, then posts the impersonator warning with a blue **Terms of Service** button |
-| `.vouch` | Posts one thank-you message with a green **Click here to vouch** button above a **Copy Message** button that copies `Vouch @floral $AMOUNT MM/Proxy` |
-| `.onsite` | Posts on-site verification instructions with an **OGUsers** button linking to `https://oguser.com/how` |
+| `.vouch` | Posts one thank-you message with a green **Click here to vouch** button above a blue **Copy Message** button that copies `Vouch @LateLegit $AMOUNT MM/Proxy` |
+| `.onsite` | Posts the on-site verification screenshot with instructions and a blue **OGUsers** button linking to `https://oguser.com/how` |
 | `.MML` | Posts the deal details checklist and the fee of 1% with a $1 minimum |
 
 The amount comes from the group title. Any of these work: `MM | $150`, `$1,200.50 deal`, `150$`, `150 USD`.

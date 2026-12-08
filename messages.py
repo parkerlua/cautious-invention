@@ -1,37 +1,38 @@
 """Message text and buttons. Edit wording here."""
 import re
 
-from telegram import CopyTextButton, InlineKeyboardButton, InlineKeyboardMarkup
-
 from config import OWNER_USERNAME, TOS_URL, VOUCH_URL
 
 OWNER = f"@{OWNER_USERNAME}"
 
-def start_text(warning_emoji: str, contact_emoji: str) -> str:
-    return (
-        f"{warning_emoji} <b>BEWARE OF IMPERSONATORS!</b>\n\n"
-        f"{contact_emoji} MY ONLY CONTACT\n"
-        f"{OWNER}\n\n"
-        "Scammers frequently add you to a fabricated MM group chat via a counterfeit "
-        "Telegram account after the group is established.\n\n"
-        "The impersonator’s account will never share the same username. Instead, it "
-        "will appear in their bio or location."
-    )
+def paragraph(text: str | list) -> dict:
+    return {"type": "paragraph", "text": text}
 
-START_BUTTONS = InlineKeyboardMarkup([[
-    InlineKeyboardButton("Terms of Service", url=TOS_URL, style="primary"),
-]])
 
-ONSITE_TEXT = (
-    "<b>How to verify it’s me on-site</b>\n\n"
-    "Open my OGU profile and tap the Telegram button.\n\n"
-    "Message me through that link. I’ll send you the Telegram group link "
-    "so you can confirm we’re in the same deal chat."
-)
+def button_row(text: str, style: str, **action) -> dict:
+    return {"type": "buttons", "buttons": [{"text": text, "style": style, **action}]}
 
-ONSITE_BUTTONS = InlineKeyboardMarkup([[
-    InlineKeyboardButton("OGUsers", url="https://oguser.com/how", style="primary"),
-]])
+
+def start_blocks(warning_emoji: str | dict, contact_emoji: str | dict) -> list[dict]:
+    return [
+        paragraph([warning_emoji, " ", {"type": "bold", "text": "BEWARE OF IMPERSONATORS!"}]),
+        paragraph([contact_emoji, f" MY ONLY CONTACT\n{OWNER}"]),
+        paragraph("Scammers frequently add you to a fabricated MM group chat via a counterfeit "
+                  "Telegram account after the group is established."),
+        paragraph("The impersonator’s account will never share the same username. Instead, it "
+                  "will appear in their bio or location."),
+        button_row("Terms of Service", "primary", url=TOS_URL),
+    ]
+
+
+ONSITE_BLOCKS = [
+    {"type": "photo", "photo": {"type": "photo", "media": "attach://onsite_photo"}},
+    paragraph([{"type": "bold", "text": "How to verify it’s me on-site"}]),
+    paragraph("Open my OGU profile and tap the Telegram button in my signature, as shown above."),
+    paragraph("Message me through that link. I’ll send you the Telegram group link "
+              "so you can confirm we’re in the same deal chat."),
+    button_row("OGUsers", "primary", url="https://oguser.com/how"),
+]
 
 MML_TEXT = (
     "Please state all of the following\n\n"
@@ -40,12 +41,6 @@ MML_TEXT = (
     "3. Which crypto is being used\n"
     "4. Who is the buyer and seller\n\n"
     "Fee: 1% of the deal, minimum fee $1"
-)
-
-VOUCH_TEXT = (
-    "Thanks for using @Floral Middleman/Proxy Service!\n\n"
-    "OGU: oguser.com/how vouch &amp; rep\n\n"
-    "This chat will be disabled &amp; archived in 60 minutes."
 )
 
 # Matches "$150", "$ 1,200.50", "150$", "150 USD", "150usd"
@@ -57,7 +52,7 @@ _AMOUNT_RE = re.compile(
 
 
 def amount_from_title(title: str | None) -> str | None:
-    """Pull the deal amount out of a group title, e.g. 'MM | $150 | floral' -> '150'."""
+    """Pull the deal amount out of a group title, e.g. 'MM | $150' -> '150'."""
     if not title:
         return None
     m = _AMOUNT_RE.search(title)
@@ -70,8 +65,11 @@ def vouch_line(amount: str) -> str:
     return f"Vouch {OWNER} ${amount} MM/Proxy"
 
 
-def vouch_buttons(amount: str) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup([
-        [InlineKeyboardButton("Click here to vouch", url=VOUCH_URL, style="success")],
-        [InlineKeyboardButton("Copy Message", copy_text=CopyTextButton(vouch_line(amount)))],
-    ])
+def vouch_blocks(amount: str) -> list[dict]:
+    return [
+        paragraph(f"Thanks for using {OWNER} Middleman/Proxy Service!"),
+        paragraph("OGU: oguser.com/how vouch & rep"),
+        paragraph("This chat will be disabled & archived in 60 minutes."),
+        button_row("Click here to vouch", "success", url=VOUCH_URL),
+        button_row("Copy Message", "primary", copy_text={"text": vouch_line(amount)}),
+    ]

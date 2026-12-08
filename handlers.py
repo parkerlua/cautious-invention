@@ -1,9 +1,9 @@
 import logging
 import re
-from html import escape
+from pathlib import Path
 
-from telegram import Update
-from telegram.constants import ChatMemberStatus, ParseMode
+from telegram import InputFile, Update
+from telegram.constants import ChatMemberStatus
 from telegram.error import TelegramError
 from telegram.ext import ContextTypes, MessageHandler, filters
 
@@ -16,6 +16,7 @@ START_RE = re.compile(r"\A\s*\.mm\s+start\s*\Z", re.IGNORECASE)
 VOUCH_RE = re.compile(r"\A\s*\.vouch\s*\Z", re.IGNORECASE)
 ONSITE_RE = re.compile(r"\A\s*\.onsite\s*\Z", re.IGNORECASE)
 MML_RE = re.compile(r"\A\s*\.mml\s*\Z", re.IGNORECASE)
+ONSITE_PHOTO = Path(__file__).with_name("onsite-verification.png")
 
 
 def is_owner(update: Update) -> bool:
@@ -24,7 +25,7 @@ def is_owner(update: Update) -> bool:
         return False
     if OWNER_ID:
         return user.id == OWNER_ID
-    return (user.username or "").lower() == OWNER_USERNAME
+    return (user.username or "").lower() == OWNER_USERNAME.lower()
 
 
 async def _delete_command(update: Update) -> None:
@@ -56,7 +57,7 @@ async def _set_middleman_title(update: Update, context: ContextTypes.DEFAULT_TYP
         log.warning("Could not set Middleman title in chat %s: %s", chat.id, error)
 
 
-async def _start_emojis(context: ContextTypes.DEFAULT_TYPE) -> tuple[str, str]:
+async def _start_emojis(context: ContextTypes.DEFAULT_TYPE) -> tuple[str | dict, str | dict]:
     warning, contact = "⚠️", "👤"
     if EMOJI_PACK:
         try:
@@ -68,11 +69,23 @@ async def _start_emojis(context: ContextTypes.DEFAULT_TYPE) -> tuple[str, str]:
                 first, second = pack.stickers[-2:]
                 if first.custom_emoji_id and second.custom_emoji_id:
                     return (
-                        f'<tg-emoji emoji-id="{first.custom_emoji_id}">{escape(first.emoji or warning)}</tg-emoji>',
-                        f'<tg-emoji emoji-id="{second.custom_emoji_id}">{escape(second.emoji or contact)}</tg-emoji>',
+                        {"type": "custom_emoji", "custom_emoji_id": first.custom_emoji_id,
+                         "alternative_text": first.emoji or warning},
+                        {"type": "custom_emoji", "custom_emoji_id": second.custom_emoji_id,
+                         "alternative_text": second.emoji or contact},
                     )
             log.warning("Custom emoji pack %s needs at least two custom emoji", EMOJI_PACK)
     return warning, contact
+
+
+async def _send_rich(update: Update, context: ContextTypes.DEFAULT_TYPE, blocks: list[dict],
+                     **attachments: InputFile) -> None:
+    payload = {
+        "chat_id": update.effective_chat.id,
+        "rich_message": {"blocks": blocks},
+        **attachments,
+    }
+    await context.bot.do_api_request("sendRichMessage", api_kwargs=payload)
 
 
 async def mm_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -80,10 +93,8 @@ async def mm_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         return
     await _delete_command(update)
     await _set_middleman_title(update, context)
-    text = m.start_text(*await _start_emojis(context))
-    await update.effective_chat.send_message(
-        text, parse_mode=ParseMode.HTML, reply_markup=m.START_BUTTONS
-    )
+    emojis = await _start_emojis(context)
+    await _send_rich(update, context, m.start_blocks(*emojis))
 
 
 async def vouch(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -95,18 +106,15 @@ async def vouch(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if amount is None:
         log.warning("No amount found in chat title %r", chat.title)
         amount = "?"
-    await chat.send_message(
-        m.VOUCH_TEXT, parse_mode=ParseMode.HTML, reply_markup=m.vouch_buttons(amount)
-    )
+    await _send_rich(update, context, m.vouch_blocks(amount))
 
 
 async def onsite(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not is_owner(update):
         return
     await _delete_command(update)
-    await update.effective_chat.send_message(
-        m.ONSITE_TEXT, parse_mode=ParseMode.HTML, reply_markup=m.ONSITE_BUTTONS
-    )
+    photo = InputFile(ONSITE_PHOTO.read_bytes(), filename=ONSITE_PHOTO.name)
+    await _send_rich(update, context, m.ONSITE_BLOCKS, onsite_photo=photo)
 
 
 async def mml(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
