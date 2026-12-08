@@ -1,9 +1,9 @@
 """Message text and buttons. Edit wording here."""
 import re
 
-from config import OWNER_USERNAME, TOS_URL, VOUCH_URL
+from config import CONTACT_USERNAME, TOS_URL, VOUCH_URL
 
-OWNER = f"@{OWNER_USERNAME}"
+OWNER = f"@{CONTACT_USERNAME}"
 
 def paragraph(text: str | list) -> dict:
     return {"type": "paragraph", "text": text}

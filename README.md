@@ -1,6 +1,6 @@
 # Mm helper
 
-Telegram group bot for @LateLegit's middleman service. It only responds to the owner.
+Telegram group bot for @LateLegit's middleman service. By default, @floral can run the commands.
 
 ## Commands (owner only, in groups)
 
