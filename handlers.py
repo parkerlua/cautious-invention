@@ -1,18 +1,21 @@
 import logging
 import re
+from html import escape
 
 from telegram import Update
-from telegram.constants import ParseMode
+from telegram.constants import ChatMemberStatus, ParseMode
 from telegram.error import TelegramError
 from telegram.ext import ContextTypes, MessageHandler, filters
 
 import messages as m
-from config import OWNER_ID, OWNER_USERNAME
+from config import EMOJI_PACK, OWNER_ID, OWNER_USERNAME
 
 log = logging.getLogger(__name__)
 
 START_RE = re.compile(r"^\.mm\s+start$", re.IGNORECASE)
 VOUCH_RE = re.compile(r"^\.vouch$", re.IGNORECASE)
+ONSITE_RE = re.compile(r"^\.onsite$", re.IGNORECASE)
+MML_RE = re.compile(r"^\.mml$", re.IGNORECASE)
 
 
 def is_owner(update: Update) -> bool:
@@ -32,12 +35,48 @@ async def _delete_command(update: Update) -> None:
         pass
 
 
+async def _set_middleman_title(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    chat = update.effective_chat
+    user_id = update.effective_user.id
+    try:
+        member = await chat.get_member(user_id)
+        if member.status == ChatMemberStatus.MEMBER:
+            await context.bot.set_chat_member_tag(chat.id, user_id, "Middleman")
+        elif member.status == ChatMemberStatus.ADMINISTRATOR:
+            await chat.set_administrator_custom_title(user_id, "Middleman")
+        else:
+            log.info("Cannot set Middleman title for chat member with status %s", member.status)
+    except TelegramError as error:
+        log.warning("Could not set Middleman title in chat %s: %s", chat.id, error)
+
+
+async def _start_emojis(context: ContextTypes.DEFAULT_TYPE) -> tuple[str, str]:
+    warning, contact = "⚠️", "👤"
+    if EMOJI_PACK:
+        try:
+            pack = await context.bot.get_sticker_set(EMOJI_PACK)
+        except TelegramError as error:
+            log.warning("Could not load custom emoji pack %s: %s", EMOJI_PACK, error)
+        else:
+            if len(pack.stickers) >= 2:
+                first, second = pack.stickers[-2:]
+                if first.custom_emoji_id and second.custom_emoji_id:
+                    return (
+                        f'<tg-emoji emoji-id="{first.custom_emoji_id}">{escape(first.emoji or warning)}</tg-emoji>',
+                        f'<tg-emoji emoji-id="{second.custom_emoji_id}">{escape(second.emoji or contact)}</tg-emoji>',
+                    )
+            log.warning("Custom emoji pack %s needs at least two custom emoji", EMOJI_PACK)
+    return warning, contact
+
+
 async def mm_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not is_owner(update):
         return
     await _delete_command(update)
+    await _set_middleman_title(update, context)
+    text = m.start_text(*await _start_emojis(context))
     await update.effective_chat.send_message(
-        m.START_TEXT, parse_mode=ParseMode.HTML, reply_markup=m.START_BUTTONS
+        text, parse_mode=ParseMode.HTML, reply_markup=m.START_BUTTONS
     )
 
 
@@ -46,17 +85,34 @@ async def vouch(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         return
     chat = update.effective_chat
     await _delete_command(update)
-    await chat.send_message(m.VOUCH_TEXT, parse_mode=ParseMode.HTML, reply_markup=m.VOUCH_BUTTONS)
-
     amount = m.amount_from_title(chat.title)
     if amount is None:
         log.warning("No amount found in chat title %r", chat.title)
         amount = "?"
-    text, buttons = m.vouch_copy(amount)
-    await chat.send_message(text, parse_mode=ParseMode.HTML, reply_markup=buttons)
+    await chat.send_message(
+        m.VOUCH_TEXT, parse_mode=ParseMode.HTML, reply_markup=m.vouch_buttons(amount)
+    )
+
+
+async def onsite(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not is_owner(update):
+        return
+    await _delete_command(update)
+    await update.effective_chat.send_message(
+        m.ONSITE_TEXT, parse_mode=ParseMode.HTML, reply_markup=m.ONSITE_BUTTONS
+    )
+
+
+async def mml(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not is_owner(update):
+        return
+    await _delete_command(update)
+    await update.effective_chat.send_message(m.MML_TEXT)
 
 
 HANDLERS = [
     MessageHandler(filters.ChatType.GROUPS & filters.Regex(START_RE), mm_start),
     MessageHandler(filters.ChatType.GROUPS & filters.Regex(VOUCH_RE), vouch),
+    MessageHandler(filters.ChatType.GROUPS & filters.Regex(ONSITE_RE), onsite),
+    MessageHandler(filters.ChatType.GROUPS & filters.Regex(MML_RE), mml),
 ]

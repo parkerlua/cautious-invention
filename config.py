@@ -14,3 +14,6 @@ OWNER_ID = int(os.getenv("OWNER_ID") or 0)
 
 TOS_URL = os.getenv("TOS_URL", "https://t.me/latet0s")
 VOUCH_URL = os.getenv("VOUCH_URL", "https://t.me/+J5Nib4BPxiwxMmFk")
+EMOJI_PACK = os.getenv("EMOJI_PACK", "").strip().rstrip("/").removeprefix(
+    "https://t.me/addemoji/"
+)
