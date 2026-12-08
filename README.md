@@ -6,8 +6,8 @@ Telegram group bot for @LateLegit's middleman service. By default, @floral can r
 
 | Command | What it posts |
 |---|---|
-| `.MM Start` | Sets the owner's **Middleman** title or member tag when permitted, then posts the impersonator warning with a blue **Terms of Service** button |
-| `.vouch` | Posts one thank-you message with a green **Click here to vouch** button above a blue **Copy Message** button that copies `Vouch @LateLegit $AMOUNT MM/Proxy` |
+| `.MM Start` | Sets the owner's **Middleman** title or member tag when permitted, then posts the impersonator warning with a **Terms of Service** button in Telegram's default style |
+| `.vouch` | Thanks @Floral with a green **Click here to vouch** button above a **Copy Message** button in Telegram's default style that copies `Vouch @LateLegit $AMOUNT MM/Proxy` |
 | `.onsite` | Posts the on-site verification screenshot with instructions and a blue **OGUsers** button linking to `https://oguser.com/how` |
 | `.MML` | Posts the deal details checklist and the fee of 1% with a $1 minimum |
 

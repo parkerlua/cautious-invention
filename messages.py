@@ -9,8 +9,11 @@ def paragraph(text: str | list) -> dict:
     return {"type": "paragraph", "text": text}
 
 
-def button_row(text: str, style: str, **action) -> dict:
-    return {"type": "buttons", "buttons": [{"text": text, "style": style, **action}]}
+def button_row(text: str, style: str | None = None, **action) -> dict:
+    button = {"text": text, **action}
+    if style is not None:
+        button["style"] = style
+    return {"type": "buttons", "buttons": [button]}
 
 
 def start_blocks(warning_emoji: str | dict, contact_emoji: str | dict) -> list[dict]:
@@ -21,7 +24,7 @@ def start_blocks(warning_emoji: str | dict, contact_emoji: str | dict) -> list[d
                   "Telegram account after the group is established."),
         paragraph("The impersonator’s account will never share the same username. Instead, it "
                   "will appear in their bio or location."),
-        button_row("Terms of Service", "primary", url=TOS_URL),
+        button_row("Terms of Service", url=TOS_URL),
     ]
 
 
@@ -67,9 +70,9 @@ def vouch_line(amount: str) -> str:
 
 def vouch_blocks(amount: str) -> list[dict]:
     return [
-        paragraph(f"Thanks for using {OWNER} Middleman/Proxy Service!"),
+        paragraph("Thanks for using @Floral Middleman/Proxy Service!"),
         paragraph("OGU: oguser.com/how vouch & rep"),
         paragraph("This chat will be disabled & archived in 60 minutes."),
         button_row("Click here to vouch", "success", url=VOUCH_URL),
-        button_row("Copy Message", "primary", copy_text={"text": vouch_line(amount)}),
+        button_row("Copy Message", copy_text={"text": vouch_line(amount)}),
     ]
