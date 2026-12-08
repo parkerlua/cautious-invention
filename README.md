@@ -35,7 +35,7 @@ If no amount is found, the copy button uses `$?`.
 
 - Button colors need a recent Telegram app (Feb 2026+). Older apps show plain buttons.
 - Set `OWNER_ID` so the bot keys on your account ID rather than only your username.
-- Set `EMOJI_PACK` to your Telegram custom emoji pack's short name or full `https://t.me/addemoji/...` link. The warning uses the second-to-last emoji and the contact heading uses the last emoji. Telegram requires an eligible bot to display custom emoji.
+- The default pack is `EvaluateEmojis`. The warning uses the second-to-last emoji and the contact heading uses the last emoji. You can override the pack with `EMOJI_PACK`. Telegram requires an eligible bot to display custom emoji.
 - The bot can set an admin title in a supergroup for admins it promoted, or a regular member tag with the Manage Tags permission. The group creator can set their title manually.
 - The "archived in 60 minutes" line is text only. The bot doesn't close the chat (yet).
 - Never commit `.env`.

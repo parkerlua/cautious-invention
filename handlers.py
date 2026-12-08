@@ -12,10 +12,10 @@ from config import EMOJI_PACK, OWNER_ID, OWNER_USERNAME
 
 log = logging.getLogger(__name__)
 
-START_RE = re.compile(r"^\.mm\s+start$", re.IGNORECASE)
-VOUCH_RE = re.compile(r"^\.vouch$", re.IGNORECASE)
-ONSITE_RE = re.compile(r"^\.onsite$", re.IGNORECASE)
-MML_RE = re.compile(r"^\.mml$", re.IGNORECASE)
+START_RE = re.compile(r"\A\s*\.mm\s+start\s*\Z", re.IGNORECASE)
+VOUCH_RE = re.compile(r"\A\s*\.vouch\s*\Z", re.IGNORECASE)
+ONSITE_RE = re.compile(r"\A\s*\.onsite\s*\Z", re.IGNORECASE)
+MML_RE = re.compile(r"\A\s*\.mml\s*\Z", re.IGNORECASE)
 
 
 def is_owner(update: Update) -> bool:
@@ -29,10 +29,16 @@ def is_owner(update: Update) -> bool:
 
 async def _delete_command(update: Update) -> None:
     """Remove the trigger message so the chat stays clean (needs admin rights)."""
+    message = update.effective_message
     try:
-        await update.effective_message.delete()
-    except TelegramError:
-        pass
+        await message.delete()
+    except TelegramError as error:
+        log.warning(
+            "Could not delete command message %s in chat %s: %s",
+            message.message_id,
+            message.chat_id,
+            error,
+        )
 
 
 async def _set_middleman_title(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
